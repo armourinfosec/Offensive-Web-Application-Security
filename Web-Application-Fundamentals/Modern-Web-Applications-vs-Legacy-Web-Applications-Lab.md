@@ -1,0 +1,560 @@
+# Lab: Modern Web Applications vs Legacy Web Applications
+
+## Lab Objective
+
+- In this lab, you will:
+
+	- Understand the difference between legacy and modern web applications.
+
+	- Identify application architecture.
+
+	- Observe how requests are processed.
+
+	- Compare network traffic.
+
+	- Compare page loading behavior.
+
+	- Learn how APIs are used in modern applications.
+
+
+---
+
+## Lab Environment
+
+### Machine
+
+|Machine|IP Address|Purpose|
+|---|---|---|
+|Kali Linux|`198.51.100.7`|Attacker / Browser|
+|Ubuntu Server|`192.0.2.25`|Web Server|
+
+---
+
+## Lab Topology
+
+```text
+                   +--------------------+
+                   |   Kali Linux       |
+                   | 198.51.100.10      |
+                   | Firefox / Burp     |
+                   +---------+----------+
+                             |
+                    HTTP / HTTPS
+                             |
+                             |
+                   +---------v----------+
+                   | Ubuntu Server      |
+                   | 192.0.2.52      |
+                   | Apache + Node.js   |
+                   +---------+----------+
+                             |
+          +------------------+------------------+
+          |                                     |
++---------v----------+               +----------v---------+
+| Legacy Application |               | Modern Application |
+| PHP + HTML         |               | Express API + SPA  |
++--------------------+               +--------------------+
+```
+
+---
+
+## Directory Structure
+
+```text
+/var/www/html/
+│
+├── legacy/
+│   ├── index.php
+│   ├── login.php
+│   ├── dashboard.php
+│   └── style.css
+│
+└── modern/
+    ├── index.html
+    ├── app.js
+    ├── style.css
+    └── api/
+```
+
+---
+
+## Part 1 - Create the Legacy Web Application
+
+### Install Apache and PHP
+
+```bash
+apt update
+```
+
+```bash
+apt install apache2 php libapache2-mod-php -y
+```
+
+### Create Directory
+
+```bash
+mkdir /var/www/html/legacy
+```
+
+### index.php
+
+```bash
+vim index.php
+```
+
+```php
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Legacy Application</title>
+</head>
+<body>
+
+<h1>Legacy Login</h1>
+
+<form action="dashboard.php" method="POST">
+
+Username
+
+<input type="text" name="username">
+
+<br><br>
+
+Password
+
+<input type="password" name="password">
+
+<br><br>
+
+<button>Login</button>
+
+</form>
+
+</body>
+</html>
+```
+
+### dashboard.php
+
+```bash
+vim dashboard.php
+```
+
+```php
+<?php
+
+$user=$_POST['username'];
+
+?>
+
+<!DOCTYPE html>
+
+<html>
+
+<body>
+
+<h2>Welcome <?php echo $user; ?></h2>
+
+<p>This page was generated completely by PHP.</p>
+
+</body>
+
+</html>
+```
+
+### Access
+
+```text
+http://192.0.2.25/legacy/
+```
+
+---
+
+### Observe
+
+- Open Developer Tools
+
+- Network Tab
+
+- Refresh the page.
+
+- You should notice:
+
+	- Full HTML document downloaded
+
+	- Form submission reloads entire page
+
+	- Server generates HTML
+
+
+---
+
+## Part 2 - Create a Modern Web Application
+
+- Install Node.js
+
+```bash
+apt install nodejs npm -y
+```
+
+- Create project
+
+```bash
+mkdir modern-app
+```
+
+```bash
+cd modern-app
+```
+
+```bash
+npm init -y
+```
+
+```bash
+npm install express
+```
+
+- Create `server.js`
+
+```bash
+vim server.js
+```
+
+```javascript
+const express=require("express");
+
+const app=express();
+
+app.use(express.static("public"));
+
+app.get("/api/user",(req,res)=>{
+
+res.json({
+
+username:"student",
+
+role:"admin"
+
+});
+
+});
+
+app.listen(3000,()=>{
+
+console.log("Running");
+
+});
+```
+
+- Create folders
+
+```bash
+mkdir public
+```
+
+```bash
+cd public
+```
+
+```bash
+touch index.html
+```
+
+```bash
+touch app.js
+```
+
+- index.html
+
+```bash
+vim index.html
+```
+
+```html
+<!DOCTYPE html>
+
+<html>
+
+<body>
+
+<h1>Modern Application</h1>
+
+<div id="result"></div>
+
+<script src="app.js"></script>
+
+</body>
+
+</html>
+```
+
+- app.js
+
+```bash
+vim app.js
+```
+
+```javascript
+fetch("/api/user")
+
+.then(response=>response.json())
+
+.then(data=>{
+
+document.getElementById("result").innerHTML=
+
+`
+<h2>${data.username}</h2>
+<p>${data.role}</p>
+
+`;
+
+});
+```
+
+- Run server
+
+```bash
+node server.js
+```
+
+- Access
+
+```text
+http://192.0.2.25:3000
+```
+
+---
+
+### Observe
+
+- Open Developer Tools
+
+- Network Tab
+
+> Notice:
+
+```text
+GET /
+
+↓
+
+HTML
+
+↓
+
+GET /app.js
+
+↓
+
+GET /api/user
+
+↓
+
+JSON Response
+
+↓
+
+JavaScript updates page
+```
+
+- No page reload occurs after the API response.
+
+---
+
+## Part 3 - Compare Network Traffic
+
+- Open Burp Suite or Browser Developer Tools.
+
+### Legacy Application
+
+- Visit
+
+```text
+http://192.0.2.52/legacy/
+```
+
+- Observe:
+
+```text
+GET /legacy/
+
+↓
+
+200 OK
+
+↓
+
+HTML
+```
+
+- Submit Login
+
+```text
+POST /legacy/dashboard.php
+
+↓
+
+HTML Response
+
+↓
+
+Entire page reload
+```
+
+### Modern Application
+
+- Visit
+
+```text
+http://192.0.2.52:3000
+```
+
+- Observe:
+
+```text
+GET /
+
+↓
+
+HTML
+
+↓
+
+GET app.js
+
+↓
+
+GET /api/user
+
+↓
+
+JSON
+```
+
+- No full-page reload after fetching data.
+
+---
+
+## Part 4 - Compare Page Behavior
+
+|Action|Legacy|Modern|
+|---|---|---|
+|Open Page|HTML generated by server|HTML + JavaScript|
+|Login|Page reload|API call (can be implemented)|
+|Response|HTML|JSON|
+|Rendering|Server|Browser|
+|User Experience|Full reload|Dynamic updates|
+
+---
+
+## Part 5 — Compare Request Flow
+
+### Legacy
+
+```text
+Browser
+    |
+GET /
+    |
+Apache
+    |
+PHP
+    |
+Database (optional)
+    |
+Generate HTML
+    |
+Browser
+```
+
+### Modern
+
+```text
+Browser
+    |
+GET /
+    |
+Static HTML
+    |
+JavaScript Loads
+    |
+GET /api/user
+    |
+Express API
+    |
+JSON
+    |
+Browser Updates UI
+```
+
+## Part 6 - Packet Capture (Optional)
+
+- Capture traffic with Wireshark.
+
+- Filter:
+
+```text
+http
+```
+
+- Compare:
+
+- Legacy:
+
+```text
+GET /
+
+POST /dashboard.php
+
+200 HTML
+```
+
+- Modern:
+
+```text
+GET /
+
+GET app.js
+
+GET /api/user
+
+200 JSON
+```
+
+---
+
+## Learning Outcomes
+
+By completing this lab, you should be able to:
+
+- Explain the differences between server-side rendering (SSR) and client-side rendering (CSR).
+
+- Distinguish between HTML responses and JSON API responses.
+
+- Identify the request flow of both legacy and modern web applications.
+
+- Use browser developer tools or Burp Suite to inspect network requests.
+
+- Recognize common technologies used in legacy (PHP/Apache) and modern (Node.js/Express) web applications.
+
+- Understand why modern applications provide a more dynamic and responsive user experience through asynchronous API calls.
+
+## References
+
+- [MDN — Introduction to client-side frameworks](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/Introduction)
+- [MDN — Progressive web apps](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
+- [WHATWG — Fetch Living Standard (CORS)](https://fetch.spec.whatwg.org/)
+- [MDN — Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
+- [OWASP Top 10:2021](https://owasp.org/Top10/)
+- [OWASP API Security Top 10:2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
+- [PortSwigger Web Security Academy — DOM-based vulnerabilities](https://portswigger.net/web-security/dom-based)
+
+---
+
+## Related
+- [[Modern-Web-Applications-vs-Legacy-Web-Applications]] — concept behind this lab
+- [[Static-Websites-vs-Dynamic-Websites]] — related architecture distinction
+- [[Web-Application-Fundamentals]] — parent hub for web fundamentals
+- [[Web-Application-Penetration-Test]] — testing modern vs legacy apps

@@ -1,0 +1,49 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Course: Advanced Web Application Security Testing
+
+Copyright (c) Armour Infosec
+
+This work is licensed under the Creative Commons Attribution 4.0 International
+License. You are free to:
+
+  Share  — copy and redistribute the material in any medium or format
+  Adapt  — remix, transform, and build upon the material for any purpose,
+           even commercially
+
+under the following terms:
+
+  Attribution — You must give appropriate credit, provide a link to the
+  license, and indicate if changes were made. You may do so in any reasonable
+  manner, but not in any way that suggests the licensor endorses you or your
+  use.
+
+  No additional restrictions — You may not apply legal terms or technological
+  measures that legally restrict others from doing anything the license
+  permits.
+
+The full legal text of this license is published by Creative Commons at:
+
+  https://creativecommons.org/licenses/by/4.0/legalcode
+
+A human-readable summary is at:
+
+  https://creativecommons.org/licenses/by/4.0/
+
+--------------------------------------------------------------------------
+ADDITIONAL NOTICE — AUTHORIZED USE ONLY
+
+This material documents offensive security techniques for education and for
+authorized security testing. Exploitation walkthroughs, payload collections
+and lab targets are provided so that defenders and testers can reproduce and
+understand real attacks.
+
+Running these techniques against systems you do not own, or for which you do
+not hold explicit written authorization, is illegal in most jurisdictions.
+All labs are designed to be run against disposable targets bound to loopback
+in an isolated environment.
+
+Third-party trademarks and product names belong to their respective owners
+and are referenced for identification only. The license above covers the
+course content; it does not extend to any third-party software, wordlist or
+vulnerable application the notes instruct you to download.

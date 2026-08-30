@@ -1,0 +1,95 @@
+# gitleaks configuration for Offensive Web Application Security
+#
+# This repository is a security-education knowledge base. Its notes deliberately
+# contain credential-shaped strings — sample JWTs, fake GitHub PATs, AWS example
+# keys, `curl` authentication templates and demo reset tokens — because the
+# subject being taught IS authentication, token handling and secret leakage.
+#
+# Every value allowlisted below was manually reviewed and confirmed synthetic.
+# None is, or ever was, a live credential.
+#
+# When adding a note, do NOT extend this allowlist to silence a finding you have
+# not read. Run `gitleaks dir .` and inspect each new hit first.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+[rules.allowlist]
+paths = [
+  '''Business-Logic-and-Race-Conditions/Race-Conditions/Limit-Overrun-Races\.md''',
+  '''Client-Side-Attacks/Open-Redirect-Exploitation\.md''',
+  '''Crypto-and-Configuration/Cryptographic-Flaws/Padding-Oracle-Attacks\.md''',
+  '''Crypto-and-Configuration/Cryptographic-Flaws/Weak-Randomness-and-Token-Prediction\.md''',
+  '''HTTP-Desync-and-Caching/Request-Tunnelling\.md''',
+  '''Injection/NoSQL-Injection-in-Web-Applications\.md''',
+  '''Modern-Web-and-API-Attacks/OAuth-SAML-and-SSO-Attacks/OIDC-ID-Token-Attacks\.md''',
+  '''Practical-Labs/Lab-Juice-Shop-Broken-Access-Control\.md''',
+  '''Practical-Labs/Lab-Juice-Shop-XSS-and-CSP\.md''',
+  '''Session-Management/Cookies\.md''',
+  # Synthetic lab values, each inspected 2026-08-30 before allowlisting:
+  #   Referrer-Policy.md            8f3a91c2d4e5b6a7        — short hex example in a header demo
+  #   Lab-Cache-Deception.md        sk-live-carlos-4417     — PortSwigger's "carlos" lab user
+  #   Lab-CORS-Misconfiguration.md  ak_live_c0rs_...        — "c0rs" spelled into the key
+  #   Lab-Host-Header-...           reset tokens            — generated for the walkthrough
+  #   Lab-Padding-Oracle-...        sample ciphertext       — the thing being decrypted
+  #   Lab-Mass-Assignment-...       object id
+  #   Lab-WebSocket-Hijacking.md    dGhlIHNhbXBsZSBub25jZQ== — base64 "the sample nonce"
+  #   Lab-Recon-Attack-Surface-...  cp_test_51NxLabDummyKeyDoNotUse0001
+  '''Crypto-and-Configuration/HTTP-Security-Response-Headers/Referrer-Policy\.md''',
+  '''Practical-Labs/Lab-Cache-Deception\.md''',
+  '''Practical-Labs/Lab-CORS-Misconfiguration\.md''',
+  '''Practical-Labs/Lab-Host-Header-Password-Reset\.md''',
+  '''Practical-Labs/Lab-Padding-Oracle-Decryption\.md''',
+  '''Practical-Labs/Lab-Mass-Assignment-Privilege-Escalation\.md''',
+  '''Practical-Labs/Lab-WebSocket-Hijacking\.md''',
+  '''Practical-Labs/Lab-Recon-Attack-Surface-Mapping\.md''',
+  #   Lab-XXE-File-Disclosure.md    sk_live_...  — also trips generic-api-key
+  '''Practical-Labs/Lab-XXE-File-Disclosure\.md''',
+]
+
+# Sample tokens used to teach JWT structure, `alg` confusion and signature bypass.
+[[rules]]
+id = "jwt"
+[rules.allowlist]
+paths = [
+  '''Modern-Web-and-API-Attacks/JSON-Web-Tokens\(JWT\)/.*\.md''',
+  '''Modern-Web-and-API-Attacks/OAuth-SAML-and-SSO-Attacks/OIDC-ID-Token-Attacks\.md''',
+  '''Practical-Labs/Lab-JWT-Algorithm-Confusion\.md''',
+  # Sample JWT illustrating a trust-boundary claim mismatch.
+  '''Business-Logic-and-Race-Conditions/Trust-Boundary-Confusion\.md''',
+]
+
+# `ASIAEXAMPLEKEYID1234` plus AWS's own published example secret, used to show
+# what an IMDS credential response looks like in an SSRF lab.
+[[rules]]
+id = "aws-access-token"
+[rules.allowlist]
+paths = ['''Practical-Labs/Lab-SSRF-and-Cloud-Metadata\.md''']
+
+# KeyHacks-style `curl` templates showing how to validate a discovered key
+# against each vendor's API. The key positions hold placeholders.
+[[rules]]
+id = "curl-auth-header"
+[rules.allowlist]
+paths = ['''Recon-and-Mapping/API-Keys---KeyHacks\.md''']
+
+[[rules]]
+id = "curl-auth-user"
+[rules.allowlist]
+paths = ['''Recon-and-Mapping/API-Keys---KeyHacks\.md''']
+
+# `ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8` — a hand-typed sequence used as the
+# worked example for mining and then scrubbing a secret from git history.
+[[rules]]
+id = "github-pat"
+[rules.allowlist]
+paths = ['''Secure-Code-Review/Git-History-Secret-Mining\.md''']
+
+# `sk_live_9f2b7c41a8de4d0e` — Stripe-shaped, hand-typed for an XXE exfiltration
+# walkthrough so the reader sees what a real finding looks like. Not a live key.
+[[rules]]
+id = "stripe-access-token"
+[rules.allowlist]
+paths = ['''Practical-Labs/Lab-XXE-File-Disclosure\.md''']
