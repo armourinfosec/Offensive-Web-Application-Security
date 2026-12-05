@@ -230,6 +230,7 @@ vim protected_page.php
 ```php
 <?php
 session_start();
+require_once 'connection.php';
 
 if (!isset($_SESSION['username'])) {
     header("Location: login.php");
